@@ -1,12 +1,12 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# tx-visual set <chave> <valor> | get <chave> | reset <prefixo>... | apply
-# Ajustes visuais em ~/.config/tx/visual (chave=valor).
+# visual set <chave> <valor> | get <chave> | reset <prefixo>... | apply
+# Ajustes visuais em ~/.config/lornowo/visual (chave=valor).
 #   c_*  -> efeitos/efeitos de janela
 #   i3_* -> bordas/espaços (nome antigo, mantido pelos ajustes salvos)
 #   blur*, curva, c_dtag, c_dmove -> desfoque e curvas do mango
-# tx-visual preset list | save <nome> | load <nome> | del <nome>   (~/.config/tx/presets)
-# Gera ~/.cache/tx/mango-visual.conf e recarrega o compositor.
-F="$HOME/.config/tx/visual"; C="$HOME/.cache/tx"
+# visual preset list | save <nome> | load <nome> | del <nome>   (~/.config/lornowo/presets)
+# Gera ~/.cache/lornowo/mango-visual.conf e recarrega o compositor.
+F="$HOME/.config/lornowo/visual"; C="$HOME/.cache/lornowo"
 MV="$C/mango-visual.conf"; mkdir -p "$C"
 DEF=(c_anim=1 c_open=slide-in c_odir=up c_close=slide-out c_cdir=down c_dopen=260 c_dclose=260 c_move=1 c_dtag=300 c_dmove=300
      c_raio=0 c_sombra=0 c_fade=1 c_inativa=100 c_dim=0 i3_borda=3 i3_gaps=5 i3_ext=8 term_opac=88
@@ -27,9 +27,9 @@ num(){ case $1 in ''|*[!0-9]*) echo 0;; *) echo "$1";; esac; }
 # descobre o socket do mango
 sig(){ [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] && { echo "$MANGO_INSTANCE_SIGNATURE"; return; }
   ls "${XDG_RUNTIME_DIR:-${TMPDIR:-$PREFIX/tmp}}"/mango-*.sock 2>/dev/null | head -1; }
-# TX_SESSION=wayland força a geração dos arquivos do mango mesmo sem o compositor
+# LORNOWO_SESSION=wayland força a geração dos arquivos do mango mesmo sem o compositor
 # no ar (ex.: durante a instalação); recarregar só acontece se o socket existir.
-wayland(){ [ "${TX_SESSION:-}" = wayland ] || { [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "$(sig)" ]; }; }
+wayland(){ [ "${LORNOWO_SESSION:-}" = wayland ] || { [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "$(sig)" ]; }; }
 
 # ---- mango (Wayland) ----
 tipo(){ case $1 in appear|zoom) echo zoom;; none) echo none;; fade) echo fade;; *) echo slide;; esac; }
@@ -54,7 +54,7 @@ mango_gen(){
   dmv=$(d c_dmove); [ -z "$(raw c_dmove)" ] && [ "$(d c_move)" = 0 ] && dmv=0
   bon=0; { [ "$(d blur)" = 1 ] || [ "$(d blur_cam)" = 1 ]; } && bon=1
   {
-    echo "# gerado por tx-visual (Configurações > Compositor); edições à mão se perdem"
+    echo "# gerado por visual (Configurações > Compositor); edições à mão se perdem"
     echo "animations=$(num "$anim")"
     echo "animation_type_open=$open"
     echo "animation_type_close=$close"
@@ -100,7 +100,7 @@ mango_vivo(){
 }
 
 migrar(){
-  local j="$HOME/.config/tx/barra.json" k v
+  local j="$HOME/.config/lornowo/barra.json" k v
   [ -f "$F" ] || [ ! -f "$j" ] && return
   for k in pos alt ico; do v=$(sed -n "s/.*\"$k\": *\"\?\([a-z0-9]*\).*/\1/p" "$j"); [ -n "$v" ] && put "$k" "$v"; done
 }
@@ -108,40 +108,40 @@ migrar(){
 case $1 in
   set)
     k=$2; v=$3
-    [[ $k =~ ^[a-z0-9_]+$ ]] && [ -n "$v" ] && [[ $v != *$'\n'* ]] || { echo "uso: tx-visual set <chave> <valor>" >&2; exit 1; }
+    [[ $k =~ ^[a-z0-9_]+$ ]] && [ -n "$v" ] && [[ $v != *$'\n'* ]] || { echo "uso: visual set <chave> <valor>" >&2; exit 1; }
     old=$(raw "$k"); put "$k" "$v"
     case $k in
-      term_opac) "$HOME/.local/bin/tx-tema" gen >/dev/null 2>&1 ;;
-      # teclado: o que muda o aspecto/modo recria o wvkbd; som e vibracao o tx-kbdfeel le ao vivo
-      kb_auto|kb_altura|kb_fonte|kb_opac|kb_overlay|kb_vao|kb_altura_l|kb_fonte_l|kb_opac_l|kb_overlay_l) ( "$HOME/.local/bin/tx-ctl" kbdreload >/dev/null 2>&1 & ) ;;
+      term_opac) "$HOME/.local/bin/tema" gen >/dev/null 2>&1 ;;
+      # teclado: o que muda o aspecto/modo recria o wvkbd; som e vibracao o kbdfeel le ao vivo
+      kb_auto|kb_altura|kb_fonte|kb_opac|kb_overlay|kb_vao|kb_altura_l|kb_fonte_l|kb_opac_l|kb_overlay_l) ( "$HOME/.local/bin/lornowoctl" kbdreload >/dev/null 2>&1 & ) ;;
       c_*|i3_*|blur|blur_*|curva)
         wayland && { mango_gen; mango_vivo; } ;;
     esac ;;
   get) d "$2" ;;
   preset)
-    PD="$HOME/.config/tx/presets"
+    PD="$HOME/.config/lornowo/presets"
     n=$(printf %s "$3" | tr 'A-Z ' 'a-z-' | tr -cd 'a-z0-9_-' | cut -c1-24)
     case $2 in
       list) ls "$PD"/*.conf 2>/dev/null | sed 's#.*/##; s#\.conf$##' ;;
-      save) [ -n "$n" ] || { echo "uso: tx-visual preset save <nome>" >&2; exit 1; }
+      save) [ -n "$n" ] || { echo "uso: visual preset save <nome>" >&2; exit 1; }
         mkdir -p "$PD"
         { grep -v '^tema=' "$F" 2>/dev/null; echo "tema=$(cat "$C/tema" 2>/dev/null)"; } > "$PD/$n.conf.t" && mv "$PD/$n.conf.t" "$PD/$n.conf" ;;
       load) [ -f "$PD/$n.conf" ] || { echo "preset não existe: $3" >&2; exit 1; }
         th=$(sed -n 's/^tema=//p' "$PD/$n.conf" | tail -1)
         mkdir -p "${F%/*}"; grep -v '^tema=' "$PD/$n.conf" > "$F.t"; mv "$F.t" "$F"
         wayland && { mango_gen; mango_vivo; }
-        [ -x "$HOME/.local/bin/tx-tema" ] && "$HOME/.local/bin/tx-tema" gen >/dev/null 2>&1      # term_opac
-        [ -n "$th" ] && [ -f "$HOME/.config/themes/$th.theme" ] && [ -x "$HOME/.local/bin/tx-tema" ] && "$HOME/.local/bin/tx-tema" set "$th" >/dev/null 2>&1
+        [ -x "$HOME/.local/bin/tema" ] && "$HOME/.local/bin/tema" gen >/dev/null 2>&1      # term_opac
+        [ -n "$th" ] && [ -f "$HOME/.config/themes/$th.theme" ] && [ -x "$HOME/.local/bin/tema" ] && "$HOME/.local/bin/tema" set "$th" >/dev/null 2>&1
         timeout 3 quickshell ipc -c tx call panel visuais >/dev/null 2>&1 ;;
       del) [ -n "$n" ] && rm -f "$PD/$n.conf" ;;
-      *) echo "uso: tx-visual preset list|save|load|del [nome]" >&2; exit 1 ;;
+      *) echo "uso: visual preset list|save|load|del [nome]" >&2; exit 1 ;;
     esac ;;
   reset) shift; [ $# -gt 0 ] || exit 1
     for p in "$@"; do for e in "${DEF[@]}"; do case ${e%%=*} in $p*) put "${e%%=*}" "${e#*=}";; esac; done; done
-    case " $* " in *" term_"*) "$HOME/.local/bin/tx-tema" gen >/dev/null 2>&1 ;; esac
-    case " $* " in *" kb_"*) ( "$HOME/.local/bin/tx-ctl" kbdreload >/dev/null 2>&1 & ) ;; esac
+    case " $* " in *" term_"*) "$HOME/.local/bin/tema" gen >/dev/null 2>&1 ;; esac
+    case " $* " in *" kb_"*) ( "$HOME/.local/bin/lornowoctl" kbdreload >/dev/null 2>&1 & ) ;; esac
     if wayland; then mango_gen; mango_vivo; fi ;;
   apply) migrar; if wayland; then mango_gen; fi
-    "$HOME/.local/bin/tx-tema" gen >/dev/null 2>&1 ;;
-  *) echo "uso: tx-visual set <chave> <valor> | get <chave> | reset <prefixo>... | apply | preset ..." ;;
+    "$HOME/.local/bin/tema" gen >/dev/null 2>&1 ;;
+  *) echo "uso: visual set <chave> <valor> | get <chave> | reset <prefixo>... | apply | preset ..." ;;
 esac

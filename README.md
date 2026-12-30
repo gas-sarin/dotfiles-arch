@@ -1,4 +1,4 @@
-# dotfiles-arch
+# dotfiles-arch: Lornowo shell
 
 Interface do Linux no Moto G06 (Hyprland em chroot Arch). O sistema fica em
 [hypr-moto](https://github.com/gas-sarin/hypr-moto).

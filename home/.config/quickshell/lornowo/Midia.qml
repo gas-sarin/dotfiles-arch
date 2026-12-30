@@ -14,12 +14,12 @@ Item {
   property color cMudo: Tema.muted
   property var player: Mpris.players.values.length > 0 ? Mpris.players.values[0] : null
   property var barras: []                 // 0-100 por barra
-  property int nBarras: 24                // tem que ser igual a "bars" no ~/.config/cava/tx.conf
+  property int nBarras: 24                // tem que ser igual a "bars" no ~/.config/cava/lornowo.conf
   property real opacidade: 0.28           // baixe se atrapalhar a leitura
 
   Process {
     running: m.ativo
-    command: ["cava", "-p", Quickshell.env("HOME") + "/.config/cava/tx.conf"]
+    command: ["cava", "-p", Quickshell.env("HOME") + "/.config/cava/lornowo.conf"]
     stdout: SplitParser { onRead: function (l) { var p = l.split(";"); p.pop(); m.barras = p.map(Number) } }
   }
   Item {                                  // visualizador: atrás do texto, colado embaixo

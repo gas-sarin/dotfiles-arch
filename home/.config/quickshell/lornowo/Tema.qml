@@ -26,7 +26,7 @@ Singleton {
   Process {
     id: leitor
     running: true
-    command: ["cat", Quickshell.env("HOME") + "/.cache/tx/tema.json"]
+    command: ["cat", Quickshell.env("HOME") + "/.cache/lornowo/tema.json"]
     stdout: StdioCollector { onStreamFinished: t.carregar(text) }
   }
   function recarregar() { leitor.running = true }

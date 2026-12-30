@@ -1,15 +1,15 @@
 #!/data/data/com.termux/files/usr/bin/python3
-"""tx-kbdfeel: som e vibração ao digitar no wvkbd (substitui o clickclack).
+"""kbdfeel: som e vibração ao digitar no wvkbd (substitui o clickclack).
 
 O wvkbd não faz feedback (fora do escopo dele), mas com -o imprime cada tecla no
-stdout. O tx-ctl sobe:  wvkbd-mobintl -o ... | tx-kbdfeel
+stdout. O lornowoctl sobe:  wvkbd-mobintl -o ... | kbdfeel
 
-  tx-kbdfeel            lê as teclas do stdin (uso normal, pelo tx-ctl)
-  tx-kbdfeel --test     toca um clique e vibra uma vez, com os ajustes atuais
-  tx-kbdfeel --diag     testa cada jeito de vibrar e diz qual funciona
-  tx-kbdfeel --gen      (re)gera os sons em ~/.cache/tx/kbd-sounds
+  kbdfeel            lê as teclas do stdin (uso normal, pelo lornowoctl)
+  kbdfeel --test     toca um clique e vibra uma vez, com os ajustes atuais
+  kbdfeel --diag     testa cada jeito de vibrar e diz qual funciona
+  kbdfeel --gen      (re)gera os sons em ~/.cache/lornowo/kbd-sounds
 
-Ajustes (~/.config/tx/visual, relidos a cada tecla; mexer não precisa reiniciar):
+Ajustes (~/.config/lornowo/visual, relidos a cada tecla; mexer não precisa reiniciar):
   kb_vibra=1|0  kb_vibra_ms=25  kb_som=1|0  kb_som_tipo=click|soft|thock  kb_vol=60
 
 Vibração: com root, um shell root fica aberto e escreve direto no sysfs do vibrador
@@ -19,7 +19,7 @@ Som: paplay (pulseaudio, que o tx-supervise já mantém de pé).
 import math, os, random, signal, struct, subprocess, sys, threading, time, wave
 
 HOME = os.path.expanduser("~")
-CFG = os.path.join(HOME, ".config/tx/visual")
+CFG = os.path.join(HOME, ".config/lornowo/visual")
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.join(HOME, ".cache")), "tx")
 SONS = os.path.join(CACHE, "kbd-sounds")
 TIPOS = ("click", "soft", "thock")
@@ -141,7 +141,7 @@ def cmd_sysfs(ms):
 class Vibra:
     """Escolhe o melhor jeito de vibrar e confirma que ele funciona antes de usar:
        shell  : shell root persistente escrevendo no sysfs (sem custo por tecla)
-       txsu   : um 'tx-su' por tecla (o mesmo caminho do tx-ctl vibrar; mais lento)
+       txsu   : um 'tx-su' por tecla (o mesmo caminho do lornowoctl vibrar; mais lento)
        termux : termux-vibrate (Termux:API; lento, sem root)"""
 
     def __init__(self):
@@ -171,8 +171,8 @@ class Vibra:
     # --- descoberta
     def _abre(self):
         self.proximo_teste = time.monotonic() + 60
-        if os.path.exists(os.path.join(HOME, ".config/tx/noroot")):
-            self.modo, self.nota = "termux", "root desligado (~/.config/tx/noroot)"
+        if os.path.exists(os.path.join(HOME, ".config/lornowo/noroot")):
+            self.modo, self.nota = "termux", "root desligado (~/.config/lornowo/noroot)"
             return
         try:
             rc = subprocess.run(["tx-su", "--ok"], stdin=subprocess.DEVNULL, timeout=8,
@@ -259,8 +259,8 @@ def diag():
         except (OSError, subprocess.TimeoutExpired) as e:
             return -1, str(e)
     print("ajustes: kb_vibra=%s kb_vibra_ms=%s kb_som=%s" % (cfg("kb_vibra"), cfg("kb_vibra_ms"), cfg("kb_som")))
-    print("daemon rodando:", roda(["pgrep", "-f", "tx-kbdfeel"])[1].replace("\n", " ") or "NAO")
-    print("noroot:", os.path.exists(os.path.join(HOME, ".config/tx/noroot")))
+    print("daemon rodando:", roda(["pgrep", "-f", "kbdfeel"])[1].replace("\n", " ") or "NAO")
+    print("noroot:", os.path.exists(os.path.join(HOME, ".config/lornowo/noroot")))
     rc, o = roda(["tx-su", "--ok"]); print("tx-su --ok ->", rc, "(0 = tem root)")
     if rc == 0:
         print("vibrador no sysfs:", roda(["tx-su", "ls %s; cat %s/duration %s/max_brightness 2>&1" % (VIBRA_SYS, VIBRA_SYS, VIBRA_SYS)])[1] or "(nada)")

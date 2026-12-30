@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# tx-captura print | rec
-F=$HOME/.config/tx/visual
-C=$HOME/.cache/tx; mkdir -p "$C"
+# captura print | rec
+F=$HOME/.config/lornowo/visual
+C=$HOME/.cache/lornowo; mkdir -p "$C"
 cfg(){ v=$(sed -n "s/^$1=//p" "$F" 2>/dev/null | tail -1); printf %s "${v:-$2}"; }
 pasta(){ d=$(cfg "$1" "$2"); d=${d/#\~/$HOME}; mkdir -p "$d" && printf %s "$d"; }
 aviso(){ notify-send "Captura" "$1" 2>/dev/null; }
@@ -20,7 +20,7 @@ case $1 in
     if grim "$f" 2>"$C/print.log"; then
       [ "$(cfg cap_copiar 0)" = 1 ] && wl-copy -t image/png < "$f"
       midia "$f"; aviso "print salvo em $f"
-    else aviso "print falhou (veja ~/.cache/tx/print.log)"; fi ;;
+    else aviso "print falhou (veja ~/.cache/lornowo/print.log)"; fi ;;
   rec)
     if gravando; then
       kill -TERM "$p"
@@ -42,6 +42,6 @@ case $1 in
     setsid wf-recorder "${a[@]}" </dev/null >"$C/rec.log" 2>&1 &
     echo $! > "$C/rec.pid"; printf %s "$f" > "$C/rec.arquivo"
     sleep 1.5
-    gravando || { rm -f "$C/rec.pid"; aviso "gravação falhou (veja ~/.cache/tx/rec.log)"; exit 1; } ;;
-  *) echo "uso: tx-captura print|rec" >&2; exit 1 ;;
+    gravando || { rm -f "$C/rec.pid"; aviso "gravação falhou (veja ~/.cache/lornowo/rec.log)"; exit 1; } ;;
+  *) echo "uso: captura print|rec" >&2; exit 1 ;;
 esac

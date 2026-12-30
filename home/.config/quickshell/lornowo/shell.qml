@@ -1,4 +1,4 @@
-// tx-home: barra + painel (Quickshell no mango/Wayland). Dados e ações vêm do tx-ctl.
+// tx-home: barra + painel (Quickshell no mango/Wayland). Dados e ações vêm do lornowoctl.
 // Os painéis são layer-shell (PanelWindow); workspaces e janelas falam com o mango via mmsg.
 import Quickshell
 import Quickshell.Wayland
@@ -30,7 +30,7 @@ PanelWindow {
   property color  cFoam: Tema.foam
   property color  cLove: Tema.love
   property string mmsg: (Quickshell.env("PREFIX") || "/data/data/com.termux/files/usr") + "/bin/mmsg"
-  property string ctl: (Quickshell.env("HOME") || "/data/data/com.termux/files/home") + "/.local/bin/tx-ctl"
+  property string ctl: (Quickshell.env("HOME") || "/data/data/com.termux/files/home") + "/.local/bin/lornowoctl"
   // ------------------------------------------
 
   property bool   aberto: false
@@ -65,7 +65,7 @@ PanelWindow {
   readonly property var cardsAtivos: lerOrdem(Visual.p_cards, todosCards).filter(function (x) { return x.on }).map(function (x) { return x.k })
   readonly property int nNotif: nt.item ? nt.item.lista.values.length : 0
   property bool redeNaBarra: false
-  property string cidadeSalva: ""        // ~/.config/tx/cidade: nome da cidade, "gps" ou vazio (pelo IP)
+  property string cidadeSalva: ""        // ~/.config/lornowo/cidade: nome da cidade, "gps" ou vazio (pelo IP)
   property var    rd: dado(dRad.texto)   // rádios: { wifi, bt, aviao, dados, root }
   property var    agora: new Date()
   property var    wth: dado(dClima.texto)
@@ -84,14 +84,14 @@ PanelWindow {
   readonly property var todosItens: todosEsq.concat(todosDir)
   property var noBarra: []
   readonly property var nomesItens: ({ menu: "menu de apps", ws: "workspaces", kbd: "teclado", janela: "janela / layout", sino: "notificações", clima: "clima", bat: "bateria", hora: "relógio", redes: "Wi-Fi e Bluetooth", vol: "volume", bri: "brilho", ram: "memória", dnd: "não perturbar", ajustes: "ajustes" })
-  property var    tarefas: []           // lista de tarefas [{ ok, t }], salva em ~/.config/tx/todo (uma por linha: 0|texto ou 1|texto)
+  property var    tarefas: []           // lista de tarefas [{ ok, t }], salva em ~/.config/lornowo/todo (uma por linha: 0|texto ou 1|texto)
   readonly property int pendentes: tarefas.filter(function (x) { return !x.ok }).length
-  Process { running: true; command: ["sh", "-c", 'cat "$HOME/.config/tx/todo" 2>/dev/null']
+  Process { running: true; command: ["sh", "-c", 'cat "$HOME/.config/lornowo/todo" 2>/dev/null']
     stdout: StdioCollector { onStreamFinished: bar.lerTarefas(text) } }
   ListModel { id: modEsq }
   ListModel { id: modDir }
 
-  WlrLayershell.namespace: "tx-bar"
+  WlrLayershell.namespace: "lornowo-bar"
   WlrLayershell.layer: WlrLayer.Top
   anchors { top: Visual.pos !== "base"; bottom: Visual.pos === "base"; left: true; right: true }
   implicitHeight: altura
@@ -109,7 +109,7 @@ PanelWindow {
     if (s === "CHARGING") return "\uf0e7"
     return p > 87 ? "\uf240" : p > 62 ? "\uf241" : p > 37 ? "\uf242" : p > 12 ? "\uf243" : "\uf244"
   }
-  // lê "tx-ctl tags" (mmsg) e guarda as tags ativas/ocupadas
+  // lê "lornowoctl tags" (mmsg) e guarda as tags ativas/ocupadas
   function lerTags(t) {
     try {
       var j = JSON.parse(t)
@@ -222,14 +222,14 @@ PanelWindow {
     return ""
   }
   function togAcao(k) {
-    if (k === "print" || k === "rec") { aberto = false; Quickshell.execDetached(["tx-captura", k]); return }
+    if (k === "print" || k === "rec") { aberto = false; Quickshell.execDetached(["captura", k]); return }
     if (k === "wifi" || k === "bt" || k === "aviao" || k === "dados") { radio(k); return }
-    if (k === "lanterna") { Quickshell.execDetached(["setsid", "-f", "sh", "-c", "exec tx-ctl torch </dev/null >/dev/null 2>&1"]); atrasoTog.restart() }
-    else if (k === "toque") { Quickshell.execDetached(["tx-ctl", "touchmode"]); atrasoTog.restart() }
+    if (k === "lanterna") { Quickshell.execDetached(["setsid", "-f", "sh", "-c", "exec lornowoctl torch </dev/null >/dev/null 2>&1"]); atrasoTog.restart() }
+    else if (k === "toque") { Quickshell.execDetached(["lornowoctl", "touchmode"]); atrasoTog.restart() }
     else if (k === "dnd") alternarDnd()
     else if (k === "terminal") { Quickshell.execDetached(["foot"]); aberto = false }
     else if (k === "config") vista = "config"
-    else if (k === "teclado") Quickshell.execDetached(["tx-ctl", "kbd"])
+    else if (k === "teclado") Quickshell.execDetached(["lornowoctl", "kbd"])
   }
   // muda um ajuste visual na hora; posição e altura mexem no espaço reservado, então reiniciam a barra
   function visual(k, v) {
@@ -249,7 +249,7 @@ PanelWindow {
   }
   function gravarTarefas() {
     var txt = tarefas.map(function (x) { return (x.ok ? "1|" : "0|") + x.t }).join("\n") + "\n"
-    Quickshell.execDetached(["sh", "-c", 'mkdir -p "$HOME/.config/tx" && printf "%s" "$1" > "$HOME/.config/tx/todo"', "sh", txt])
+    Quickshell.execDetached(["sh", "-c", 'mkdir -p "$HOME/.config/lornowo" && printf "%s" "$1" > "$HOME/.config/lornowo/todo"', "sh", txt])
   }
   function addTarefa(t) {
     t = String(t).replace(/[\r\n]+/g, " ").trim()
@@ -286,7 +286,7 @@ PanelWindow {
   function gravarLados(e, d) {
     var se = strLado(e), sd = strLado(d)
     Visual.esq_itens = se; Visual.dir_itens = sd
-    Quickshell.execDetached(["sh", "-c", 'tx-visual set esq_itens "$1"; tx-visual set dir_itens "$2"', "sh", se, sd])
+    Quickshell.execDetached(["sh", "-c", 'visual set esq_itens "$1"; visual set dir_itens "$2"', "sh", se, sd])
   }
   function moverItem(chave, todos, i, d) {
     var a = lado(chave), j = i + d
@@ -310,7 +310,7 @@ PanelWindow {
     function onEsq_itensChanged() { bar.refazerBarra() }
     function onDir_itensChanged() { bar.refazerBarra() } }
   function aplicarWallpaper(arquivo, destino) {
-    Quickshell.execDetached(["sh", "-c", 'mkdir -p "$HOME/.config/tx" && echo "$1" > "$HOME/.config/tx/wall-$2" && tx-ctl wallset', "sh", arquivo, destino])
+    Quickshell.execDetached(["sh", "-c", 'mkdir -p "$HOME/.config/lornowo" && echo "$1" > "$HOME/.config/lornowo/wall-$2" && lornowoctl wallset', "sh", arquivo, destino])
   }
 
   // ---------- componentes reutilizáveis ----------
@@ -485,14 +485,14 @@ PanelWindow {
   component Tira: ListView {           // tira de wallpapers de uma pasta (estáticos e animados, com selo)
     id: tira
     property string pasta: ""          // pasta dentro de ~/.config
-    property string destino: ""        // v ou h: ~/.config/tx/wall-<destino> guarda a escolha
+    property string destino: ""        // v ou h: ~/.config/lornowo/wall-<destino> guarda a escolha
     property int larg: 110
     property int alt: 190
     property string sel: ""
     property var anim: ({})            // arquivo -> miniatura, só dos animados ("-" = sem miniatura)
     property bool ativa: bar.aberto && cfg.sub === "wall"
     onAtivaChanged: if (ativa) pAnim.running = true
-    Process { running: true; command: ["sh", "-c", 'cat "$HOME/.config/tx/wall-' + tira.destino + '" 2>/dev/null']
+    Process { running: true; command: ["sh", "-c", 'cat "$HOME/.config/lornowo/wall-' + tira.destino + '" 2>/dev/null']
       stdout: StdioCollector { onStreamFinished: tira.sel = text.trim() } }
     Process { id: pAnim; running: true; command: [bar.ctl, "wallanim", tira.pasta]
       stdout: StdioCollector { onStreamFinished: {
@@ -531,7 +531,7 @@ PanelWindow {
   component Escolha: Column {          // título + botões de opção; o botão da opção atual fica destacado
     id: esc
     property string titulo: ""
-    property string chave: ""          // chave em ~/.config/tx/visual
+    property string chave: ""          // chave em ~/.config/lornowo/visual
     property var atual: ""
     property var padrao: undefined     // se dado, aparece o botão de restaurar quando atual != padrao
     property var opcoes: []            // [{ t: "texto", v: valor, c: cor opcional }]
@@ -616,7 +616,7 @@ PanelWindow {
           }
           DelegateChoice { roleValue: "kbd"
             Icone { alto: bar.altura - 12; tamanho: bar.ico; glifo: "\uf11c"; largura: Math.round(60 * bar.esc); fundo: bar.cCartao
-        onToque: Quickshell.execDetached(["tx-ctl", "kbd"]) }
+        onToque: Quickshell.execDetached(["lornowoctl", "kbd"]) }
           }
           DelegateChoice { roleValue: "janela"
         Icone { alto: bar.altura - 12; tamanho: bar.ico; glifo: "\uf24d"; largura: Math.round(42 * bar.esc); onToque: bar.mostrar("janela") }
@@ -711,14 +711,14 @@ PanelWindow {
   Timer { interval: Visual.relogio === "seg" ? 1000 : 10000; running: true; repeat: true; onTriggered: bar.agora = new Date() }
   Dados { id: dTags;  comando: [bar.ctl, "tags"]; cada: 800; function onRecebeu(t) { bar.lerTags(t) } }
   Timer { id: atualizaTag; interval: 250; repeat: false; onTriggered: dTags.atualizar() }
-  Dados { id: dBat;   comando: ["tx-ctl", "bat"];     cada: 60000 }
-  Dados { id: dClima; comando: ["tx-ctl", "weather"]; cada: 1200000 }
-  Dados { id: dSis;   comando: ["tx-ctl", "sys"];     cada: 5000; ativo: bar.aberto || bar.noBarra.indexOf("ram") >= 0 }
-  Dados { id: dVol;   comando: ["tx-ctl", "vol"];     cada: 4000; ativo: bar.aberto || bar.noBarra.indexOf("vol") >= 0 }
-  Dados { id: dBri;   comando: ["tx-ctl", "bri"];     cada: 4000; ativo: bar.aberto || bar.noBarra.indexOf("bri") >= 0 }
-  Dados { id: dTog;   comando: ["tx-ctl", "toggles"]; cada: 4000; ativo: bar.aberto }
+  Dados { id: dBat;   comando: ["lornowoctl", "bat"];     cada: 60000 }
+  Dados { id: dClima; comando: ["lornowoctl", "weather"]; cada: 1200000 }
+  Dados { id: dSis;   comando: ["lornowoctl", "sys"];     cada: 5000; ativo: bar.aberto || bar.noBarra.indexOf("ram") >= 0 }
+  Dados { id: dVol;   comando: ["lornowoctl", "vol"];     cada: 4000; ativo: bar.aberto || bar.noBarra.indexOf("vol") >= 0 }
+  Dados { id: dBri;   comando: ["lornowoctl", "bri"];     cada: 4000; ativo: bar.aberto || bar.noBarra.indexOf("bri") >= 0 }
+  Dados { id: dTog;   comando: ["lornowoctl", "toggles"]; cada: 4000; ativo: bar.aberto }
   Dados { id: dGpu;   comando: ["tx-gpu", "show"];    cada: 600000; ativo: bar.aberto && cfg.sub === "sessao" }
-  Dados { id: dWifi;  comando: ["tx-ctl", "wifi"];    cada: 15000; ativo: bar.aberto }
+  Dados { id: dWifi;  comando: ["lornowoctl", "wifi"];    cada: 15000; ativo: bar.aberto }
   Dados { id: dRad;   comando: [bar.ctl, "radios"];   cada: bar.aberto ? 4000 : 30000; ativo: bar.aberto || bar.redeNaBarra }
   Dados { id: dCidade; comando: [bar.ctl, "cidade"]; cada: 3600000; ativo: bar.aberto && bar.vista === "config" && cfg.sub === "clima"
     onRecebeu: function (t) { bar.cidadeSalva = t.trim() } }
@@ -726,7 +726,7 @@ PanelWindow {
   Timer { id: atrasoRad; interval: 900; onTriggered: dRad.atualizar() }
   Timer { id: atrasoTog; interval: 700; onTriggered: dTog.atualizar() }
 
-  Timer { id: orient; interval: 150; onTriggered: Quickshell.execDetached(["tx-ctl", "orient"]) }
+  Timer { id: orient; interval: 150; onTriggered: Quickshell.execDetached(["lornowoctl", "orient"]) }
   Timer { id: recVis; interval: 1500; onTriggered: Visual.recarregar() }
 
   // ---------- barra ----------
@@ -757,10 +757,10 @@ PanelWindow {
   }
 }
 
-  // ---------- papel de parede (o tx-ctl grava ~/.cache/tx/wallpaper: linha 1 = arquivo, linha 2 = miniatura do vídeo) ----------
+  // ---------- papel de parede (o lornowoctl grava ~/.cache/lornowo/wallpaper: linha 1 = arquivo, linha 2 = miniatura do vídeo) ----------
   PanelWindow {
     id: fundo
-    WlrLayershell.namespace: "tx-fundo"
+    WlrLayershell.namespace: "lornowo-fundo"
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     anchors { top: true; bottom: true; left: true; right: true }
@@ -860,9 +860,9 @@ PanelWindow {
       fade.restart()
     }
 
-    FileView {                          // vigia o marcador que o tx-ctl wallset grava
+    FileView {                          // vigia o marcador que o lornowoctl wallset grava
       id: pWall
-      path: Quickshell.env("HOME") + "/.cache/tx/wallpaper"
+      path: Quickshell.env("HOME") + "/.cache/lornowo/wallpaper"
       watchChanges: true
       printErrors: false
       onLoaded: fundo.trocar(text())
@@ -877,7 +877,7 @@ PanelWindow {
       onTriggered: Quickshell.execDetached([bar.ctl, "wallnext"]) }
   }
 
-  IpcHandler {                         // chamado pelo tx-ctl volstep (teclas de volume)
+  IpcHandler {                         // chamado pelo lornowoctl volstep (teclas de volume)
     target: "vol"
     function mostrar(p: int): void { bar.volPop = p; dVol.texto = String(p); bar.volVisivel = true; volTimer.restart() }
   }
@@ -890,16 +890,16 @@ PanelWindow {
     function fechar(): void { bar.aberto = false; bar.appsAberto = false }
     function config(): void { bar.mostrar("config") }
     function tema(): void { Tema.recarregar() }
-    function visuais(): void { Visual.recarregar(true) }     // tx-visual preset load
+    function visuais(): void { Visual.recarregar(true) }     // visual preset load
     // ações dos gestos (Configurações > Gestos)
     function painel(): void { bar.mostrar("paginas") }
     function aba(k: string): void { bar.aberto = true; bar.irAba(k) }     // modo cards: inicio | rede | midia | sistema | clima | notif | agenda | janela | ajustes
     function notif(): void { bar.mostrar("notif") }
     function terminal(): void { Quickshell.execDetached(["foot"]) }
     function tarefas(): void { bar.mostrar("todo") }
-    function teclado(): void { Quickshell.execDetached(["tx-ctl", "kbd"]) }
+    function teclado(): void { Quickshell.execDetached(["lornowoctl", "kbd"]) }
     // alterna o modo de toque (modo screenpad vs modo fullscreen)
-    function toggleTouchMode(): void { Quickshell.execDetached(["tx-ctl", "touchmode"]); }
+    function toggleTouchMode(): void { Quickshell.execDetached(["lornowoctl", "touchmode"]); }
     // abre o seletor de wallpapers (uso: quickshell ipc call panel walltab)
     function walltab(): void { bar.vista = "config"; bar.aberto = true; cfg.sub = "wall"; cfg.busca = false }
     // abre o seletor já na busca do wallhaven (uso: quickshell ipc call panel wall "cidade")
@@ -913,7 +913,7 @@ PanelWindow {
 
   PanelWindow {                        // painel: layer-shell sobre as janelas
     id: janelaPainel
-    WlrLayershell.namespace: "tx-painel"
+    WlrLayershell.namespace: "lornowo-painel"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: (bar.aberto && (cfg.teclado || bar.vista === "todo")) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     anchors { top: Visual.pos !== "base"; bottom: Visual.pos === "base"; left: true; right: true }
@@ -1022,10 +1022,10 @@ PanelWindow {
                 Txt { anchors.right: parent.right; text: bar.wth.c || ""; font.pixelSize: Visual.fs(13); color: bar.cSub } } } }
         Component { id: c_volume
           CartaoSlider { width: bar.larg(9); height: 64; glifo: "\uf028"; valor: Number(dVol.texto) || 50
-              onSolto: function (x) { Quickshell.execDetached(["tx-ctl", "vol", String(x)]) } } }
+              onSolto: function (x) { Quickshell.execDetached(["lornowoctl", "vol", String(x)]) } } }
         Component { id: c_brilho
           CartaoSlider { width: bar.larg(9); height: 64; glifo: "\uf185"; de: 20; valor: Number(dBri.texto) || 60
-              onSolto: function (x) { Quickshell.execDetached(["tx-ctl", "bri", String(x)]) } } }
+              onSolto: function (x) { Quickshell.execDetached(["lornowoctl", "bri", String(x)]) } } }
         Component { id: c_botoes
           Flow { width: bar.larg(9); spacing: Visual.p_gap
             Repeater { model: bar.togAtivos
@@ -1125,11 +1125,11 @@ PanelWindow {
           Row { spacing: 14
             Txt { text: "\uf028"; color: bar.cRose; font.pixelSize: Visual.fs(26); width: 36; anchors.verticalCenter: parent.verticalCenter }
             Barra { width: 560; from: 0; to: 100; value: Number(dVol.texto) || 50
-              onPressedChanged: if (!pressed) Quickshell.execDetached(["tx-ctl", "vol", String(Math.round(value))]) } }
+              onPressedChanged: if (!pressed) Quickshell.execDetached(["lornowoctl", "vol", String(Math.round(value))]) } }
           Row { spacing: 14
             Txt { text: "\uf185"; color: bar.cRose; font.pixelSize: Visual.fs(26); width: 36; anchors.verticalCenter: parent.verticalCenter }
             Barra { width: 560; from: 20; to: 100; value: Number(dBri.texto) || 60
-              onPressedChanged: if (!pressed) Quickshell.execDetached(["tx-ctl", "bri", String(Math.round(value))]) } }
+              onPressedChanged: if (!pressed) Quickshell.execDetached(["lornowoctl", "bri", String(Math.round(value))]) } }
           Row { spacing: 8
           Rectangle { width: 546; height: 56; radius: 18; color: bar.cCartao
             Txt { x: 18; width: parent.width - 36; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; font.pixelSize: Visual.fs(17)
@@ -1143,7 +1143,7 @@ PanelWindow {
           }
           Row { spacing: 6
             Icone { glifo: "\uf0eb"; largura: 92; alto: 84; tamanho: 32; fundo: bar.tg.torch === 1 ? bar.cPine : bar.cCartao
-              onToque: { Quickshell.execDetached(["setsid", "-f", "sh", "-c", "exec tx-ctl torch </dev/null >/dev/null 2>&1"]); dTog.atualizar() } }
+              onToque: { Quickshell.execDetached(["setsid", "-f", "sh", "-c", "exec lornowoctl torch </dev/null >/dev/null 2>&1"]); dTog.atualizar() } }
             Item { id: botaoToque; width: 92; height: 84
               readonly property var m: ({ direct: ["\udb81\udf41", "toque", Tema.foam], trackpad: ["\udb81\udff8", "trackpad", Tema.iris],
                                           simulated: ["\udb80\udf7d", "mouse", Tema.gold] })[bar.tg.modo] || ["\uf25a", "modo", bar.cTexto]
@@ -1152,7 +1152,7 @@ PanelWindow {
                 Txt { anchors.horizontalCenter: parent.horizontalCenter; text: botaoToque.m[0]; color: botaoToque.m[2]; font.pixelSize: Visual.fs(32) }
                 Txt { anchors.horizontalCenter: parent.horizontalCenter; text: botaoToque.m[1]; color: botaoToque.m[2]; font.pixelSize: Visual.fs(14) } }
               Timer { id: releTog; interval: 700; onTriggered: dTog.atualizar() }
-              MouseArea { anchors.fill: parent; onClicked: { Quickshell.execDetached(["tx-ctl", "touchmode"]); releTog.restart() } } }
+              MouseArea { anchors.fill: parent; onClicked: { Quickshell.execDetached(["lornowoctl", "touchmode"]); releTog.restart() } } }
             Icone { glifo: bar.pausado ? "\uf1f6" : "\uf0f3"; largura: 92; alto: 84; tamanho: 32; fundo: bar.pausado ? bar.cPine : bar.cCartao
               onToque: bar.alternarDnd() }
             Icone { glifo: bar.togGlifo("print"); largura: 92; alto: 84; tamanho: 32; fundo: bar.cCartao; onToque: bar.togAcao("print") }
@@ -1337,7 +1337,7 @@ PanelWindow {
           TextInput { id: entTodo; anchors.fill: parent; anchors.margins: 12; anchors.rightMargin: 48; color: bar.cTexto; clip: true; maximumLength: 200
             font.family: bar.fonte; font.pixelSize: Visual.fs(18); selectByMouse: true
             onAccepted: { bar.addTarefa(text); text = "" }
-            onActiveFocusChanged: Quickshell.execDetached(["tx-ctl", activeFocus ? "kbdshow" : "kbdhide"]) }
+            onActiveFocusChanged: Quickshell.execDetached(["lornowoctl", activeFocus ? "kbdshow" : "kbdhide"]) }
           Txt { visible: entTodo.text === ""; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "nova tarefa..."; color: bar.cMudo; font.pixelSize: Visual.fs(15) }
           Txt { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; text: "\uf067"; color: bar.cRose
             MouseArea { anchors.fill: parent; anchors.margins: -12; onClicked: { bar.addTarefa(entTodo.text); entTodo.text = "" } } } }
@@ -1370,7 +1370,7 @@ PanelWindow {
       property string armado: ""   // botão perigoso esperando o segundo toque
       property bool   busca: false // painel de busca do wallhaven
       // a busca precisa de teclado: abre ao entrar, esconde ao sair
-      onBuscaChanged: Quickshell.execDetached(["tx-ctl", busca ? "kbdshow" : "kbdhide"])
+      onBuscaChanged: Quickshell.execDetached(["lornowoctl", busca ? "kbdshow" : "kbdhide"])
       property var    achados: []
       property string status: ""
       property string buscaDica: ""
@@ -1380,17 +1380,17 @@ PanelWindow {
         var q = campoBusca.text.trim()
         if (q === "") return
         achados = []; status = "procurando “" + q + "”..."; buscaDica = ""
-        pBusca.command = ["tx-ctl", "wallsearch", q]
+        pBusca.command = ["lornowoctl", "wallsearch", q]
         pBusca.running = true
       }
       function baixar(m) {
         status = "baixando " + m.res + "... (o wallpaper entra na pasta certa)"
-        pDl.command = ["tx-ctl", "walldl", m.file, m.id, String(m.w), String(m.h)]
+        pDl.command = ["lornowoctl", "walldl", m.file, m.id, String(m.w), String(m.h)]
         pDl.running = true
       }
       Process {
         id: pBusca
-        command: ["tx-ctl", "wallsearch", ""]
+        command: ["lornowoctl", "wallsearch", ""]
         stdout: StdioCollector {
           onStreamFinished: {
             try { cfg.achados = JSON.parse(text) } catch (e) { cfg.achados = [] }
@@ -1401,7 +1401,7 @@ PanelWindow {
       }
       Process {
         id: pDl
-        command: ["tx-ctl", "walldl", "", "", "0", "0"]
+        command: ["lornowoctl", "walldl", "", "", "0", "0"]
         stdout: StdioCollector {
           onStreamFinished: {
             var p = text.trim()
@@ -1409,19 +1409,19 @@ PanelWindow {
           }
         }
       }
-      Dados { id: dPre; comando: ["tx-visual", "preset", "list"]; cada: 3600000; ativo: bar.aberto && bar.vista === "config" && cfg.sub === "presets" }
+      Dados { id: dPre; comando: ["visual", "preset", "list"]; cada: 3600000; ativo: bar.aberto && bar.vista === "config" && cfg.sub === "presets" }
       Timer { id: rePre; interval: 700; onTriggered: dPre.atualizar() }
       function salvarPreset() {
         var n = campoPre.text.trim()
         if (n === "") return
-        Quickshell.execDetached(["tx-visual", "preset", "save", n]); campoPre.text = ""; rePre.restart()
+        Quickshell.execDetached(["visual", "preset", "save", n]); campoPre.text = ""; rePre.restart()
       }
 
       property string fam: ""
       property var tm: { try { return JSON.parse(dTemas.texto) } catch (e) { return ({ atual: "", familias: [] }) } }
       property var variantes: { var r = tm.familias.filter(function (x) { return x.f === fam }); return r.length ? r[0].v : [] }
-      Dados { id: dTemas; comando: ["tx-tema", "list"]; cada: 60000; ativo: bar.aberto && bar.vista === "config" && cfg.sub === "tema" }
-      Process { id: pTema; property string nome: ""; command: ["tx-tema", "set", nome]
+      Dados { id: dTemas; comando: ["tema", "list"]; cada: 60000; ativo: bar.aberto && bar.vista === "config" && cfg.sub === "tema" }
+      Process { id: pTema; property string nome: ""; command: ["tema", "set", nome]
         onExited: { dTemas.atualizar(); veu.temaGravado() } }
       ListView { id: lvFam; readonly property bool mostra: cfg.sub === "tema" && cfg.fam === ""
         enabled: mostra; opacity: mostra ? 1 : 0; visible: opacity > 0.01
@@ -1471,14 +1471,14 @@ PanelWindow {
             color: bar.cTexto; clip: true; font.family: bar.fonte; font.pixelSize: Visual.fs(18); selectByMouse: true
             onTextChanged: cfg.termo = text
             Keys.onEscapePressed: text = ""
-            onActiveFocusChanged: Quickshell.execDetached(["tx-ctl", activeFocus ? "kbdshow" : "kbdhide"]) }
+            onActiveFocusChanged: Quickshell.execDetached(["lornowoctl", activeFocus ? "kbdshow" : "kbdhide"]) }
           Txt { visible: campoAj.text === ""; x: 44; anchors.verticalCenter: parent.verticalCenter; text: "buscar ajuste (blur, gestos, fonte...)"; color: bar.cMudo; font.pixelSize: Visual.fs(15) }
           Txt { visible: campoAj.text !== ""; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; text: "\uf00d"; color: bar.cSub
             MouseArea { anchors.fill: parent; anchors.margins: -12; onClicked: campoAj.text = "" } } }
         Grid { visible: cfg.termo === ""; columns: 2; spacing: 12
           Repeater { model: Catalogo.paginas
             Icone { required property var modelData; glifo: modelData.g + "  " + modelData.t; largura: cfg.cw2; alto: 72; tamanho: 22; fundo: bar.cCartao
-              onToque: { cfg.sub = modelData.sub; if (modelData.sub === "wall") Quickshell.execDetached(["tx-ctl", "wallcache"]) } } } }
+              onToque: { cfg.sub = modelData.sub; if (modelData.sub === "wall") Quickshell.execDetached(["lornowoctl", "wallcache"]) } } } }
         Repeater { model: Catalogo.buscar(cfg.termo); Linha { required property var modelData; d: modelData; mostraPg: true } }
         Txt { visible: cfg.termo !== "" && Catalogo.buscar(cfg.termo).length === 0; text: "nenhum ajuste encontrado"; color: bar.cMudo }
       }
@@ -1522,7 +1522,7 @@ PanelWindow {
         Txt { width: parent.width; wrapMode: Text.Wrap; color: bar.cMudo; font.pixelSize: Visual.fs(14)
           text: "Wallpapers animados gastam bateria e CPU: prefira webm/mp4 pequenos ou gif até 720p. Vídeo precisa do QtMultimedia; sem ele fica a imagem parada." }
       }
-      // busca no wallhaven.cc: o tx-ctl baixa, detecta o ratio e guarda na pasta certa
+      // busca no wallhaven.cc: o lornowoctl baixa, detecta o ratio e guarda na pasta certa
       Rectangle {
         id: busca
         visible: cfg.busca
@@ -1589,12 +1589,12 @@ PanelWindow {
         Icone { glifo: cfg.armado === "tudo" ? "\uf071  toque de novo" : "\uf01e  reiniciar tudo"; largura: cfg.cw2; alto: 72; tamanho: 22
           cor: bar.cLove; fundo: cfg.armado === "tudo" ? Qt.alpha(bar.cLove, 0.4) : Qt.alpha(bar.cLove, 0.2)
           onToque: { if (cfg.armado === "tudo") { cfg.armado = ""; bar.aberto = false
-              Quickshell.execDetached(["sh", "-c", 'pkill -x quickshell; sleep 1; exec tx-ctl boot </dev/null >/dev/null 2>&1'])
+              Quickshell.execDetached(["sh", "-c", 'pkill -x quickshell; sleep 1; exec lornowoctl boot </dev/null >/dev/null 2>&1'])
             } else { cfg.armado = "tudo"; rearma.restart() } } }
         Icone { glifo: cfg.armado === "fechar" ? "\uf071  toque de novo" : "\uf00d  fechar todas as janelas"; largura: cfg.cw2; alto: 72; tamanho: 20
           cor: bar.cLove; fundo: cfg.armado === "fechar" ? Qt.alpha(bar.cLove, 0.4) : Qt.alpha(bar.cLove, 0.2)
           onToque: { if (cfg.armado === "fechar") { cfg.armado = ""; bar.aberto = false
-              Quickshell.execDetached(["tx-ctl", "closeall"])
+              Quickshell.execDetached(["lornowoctl", "closeall"])
             } else { cfg.armado = "fechar"; rearma.restart() } } }
       }
       }
@@ -1629,7 +1629,7 @@ PanelWindow {
             font.family: bar.fonte; font.pixelSize: Visual.fs(18); selectByMouse: true
             text: bar.cidadeSalva === "gps" ? "" : bar.cidadeSalva
             onAccepted: bar.definirCidade(text)
-            onActiveFocusChanged: Quickshell.execDetached(["tx-ctl", activeFocus ? "kbdshow" : "kbdhide"]) }
+            onActiveFocusChanged: Quickshell.execDetached(["lornowoctl", activeFocus ? "kbdshow" : "kbdhide"]) }
           Txt { visible: campoCidade.text === ""; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "cidade (ex.: Curitiba ou Paris, FR)"; color: bar.cMudo; font.pixelSize: Visual.fs(15) }
           Txt { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; text: "\uf00c"; color: bar.cRose
             MouseArea { anchors.fill: parent; anchors.margins: -12; onClicked: bar.definirCidade(campoCidade.text) } } }
@@ -1638,7 +1638,7 @@ PanelWindow {
         Icone { glifo: "\uf0ac  descobrir pelo IP"; largura: cfg.cw; alto: 56; tamanho: 20; fundo: bar.cidadeSalva === "" ? bar.cPine : bar.cCartao
           onToque: bar.definirCidade("ip") }
         Txt { width: parent.width; wrapMode: Text.Wrap; color: bar.cMudo; font.pixelSize: Visual.fs(14)
-          text: "A cidade fica só neste aparelho (~/.config/tx/cidade), nunca no repositório. O GPS usa o Termux:API (permissão de localização) e manda só as coordenadas ao wttr.in. Pelo IP, no 4G, o local costuma sair errado." }
+          text: "A cidade fica só neste aparelho (~/.config/lornowo/cidade), nunca no repositório. O GPS usa o Termux:API (permissão de localização) e manda só as coordenadas ao wttr.in. Pelo IP, no 4G, o local costuma sair errado." }
       }
       Pagina { nome: "painel"
         Repeater { model: Catalogo.filtrar("painel"); Linha { required property var modelData; d: modelData } }
@@ -1656,7 +1656,7 @@ PanelWindow {
               TextInput { anchors.fill: parent; anchors.margins: 12; color: bar.cTexto; clip: true; font.family: bar.fonte; font.pixelSize: Visual.fs(18); selectByMouse: true
                 text: Visual[modelData.k]
                 onEditingFinished: if (text.trim() !== "" && text.trim() !== Visual[modelData.k]) Visual.definir(modelData.k, text.trim())
-                onActiveFocusChanged: Quickshell.execDetached(["tx-ctl", activeFocus ? "kbdshow" : "kbdhide"]) } } } }
+                onActiveFocusChanged: Quickshell.execDetached(["lornowoctl", activeFocus ? "kbdshow" : "kbdhide"]) } } } }
         Repeater { model: Catalogo.filtrar("captura"); Linha { required property var modelData; d: modelData } }
       }
       Pagina { nome: "toque"
@@ -1676,7 +1676,7 @@ PanelWindow {
         Icone { glifo: "\uf11c  abrir ou fechar o teclado agora"; largura: cfg.cw; alto: 56; tamanho: 20; fundo: bar.cCartao
           onToque: Quickshell.execDetached([bar.ctl, "kbd"]) }
         Icone { glifo: "\uf0e2  restaurar o teclado"; largura: cfg.cw; alto: 56; tamanho: 20; fundo: bar.cCartao
-          onToque: { Quickshell.execDetached(["tx-visual", "reset", "kb_"]); recVis.restart() } }
+          onToque: { Quickshell.execDetached(["visual", "reset", "kb_"]); recVis.restart() } }
         Txt { width: parent.width; wrapMode: Text.Wrap; color: bar.cMudo; font.pixelSize: Visual.fs(14)
           text: "O mostrar e esconder automático precisa de app com text-input-v3 (foot, Firefox/GTK). O som e a vibração vêm do que o teclado imprime ao digitar (wvkbd -o): teclas Shift, Ctrl e troca de camada não fazem feedback. A vibração é instantânea com root (sysfs do vibrador); sem root usa o Termux:API e chega atrasada. Mudar altura, letras, opacidade ou o modo automático recria o teclado." }
       }
@@ -1686,14 +1686,14 @@ PanelWindow {
       Pagina { nome: "anim"
         Repeater { model: Catalogo.filtrar("anim"); Linha { required property var modelData; d: modelData } }
         Icone { glifo: "\uf0e2  restaurar animações"; largura: cfg.cw; alto: 56; tamanho: 20; fundo: bar.cCartao
-          onToque: { Quickshell.execDetached(["tx-visual", "reset", "c_", "curva"]); recVis.restart() } }
+          onToque: { Quickshell.execDetached(["visual", "reset", "c_", "curva"]); recVis.restart() } }
       }
       Pagina { nome: "comp"
         Txt { text: "Efeitos do compositor (mango, GPU). Mudanças aplicam na hora; se travar, a tela continua e você pode reabrir."
           color: bar.cMudo; font.pixelSize: Visual.fs(14); width: parent.width; wrapMode: Text.Wrap }
         Repeater { model: Catalogo.filtrar("comp"); Linha { required property var modelData; d: modelData } }
         Icone { glifo: "\uf0e2  restaurar padrões"; largura: cfg.cw; alto: 56; tamanho: 20; fundo: bar.cCartao
-          onToque: { Quickshell.execDetached(["tx-visual", "reset", "c_", "i3_"]); recVis.restart() } }
+          onToque: { Quickshell.execDetached(["visual", "reset", "c_", "i3_"]); recVis.restart() } }
       }
       Pagina { nome: "gestos"
         Txt { text: "O que cada deslize de 3 dedos faz. As bordas da tela continuam livres para o Android; a distância mínima do gesto é do app tx-home."
@@ -1709,7 +1709,7 @@ PanelWindow {
               font.family: bar.fonte; font.pixelSize: Visual.fs(18); selectByMouse: true
               text: Visual.notif_urg === "-" ? "" : Visual.notif_urg
               onEditingFinished: bar.visual("notif_urg", text.trim() === "" ? "-" : text.trim())
-              onActiveFocusChanged: Quickshell.execDetached(["tx-ctl", activeFocus ? "kbdshow" : "kbdhide"]) }
+              onActiveFocusChanged: Quickshell.execDetached(["lornowoctl", activeFocus ? "kbdshow" : "kbdhide"]) }
             Txt { visible: campoUrg.text === ""; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "ex.: whatsapp, telegram"; color: bar.cMudo; font.pixelSize: Visual.fs(15) } } }
         Icone { glifo: "\uf0f3  enviar notificação de teste"; largura: cfg.cw; alto: 56; tamanho: 20; fundo: bar.cCartao
           onToque: Quickshell.execDetached(["notify-send", "-a", "tx-home", "Teste", "Cartão de notificação"]) }
@@ -1722,7 +1722,7 @@ PanelWindow {
             TextInput { id: campoPre; anchors.fill: parent; anchors.margins: 12; color: bar.cTexto; clip: true; maximumLength: 24
               font.family: bar.fonte; font.pixelSize: Visual.fs(18); selectByMouse: true
               onAccepted: cfg.salvarPreset()
-              onActiveFocusChanged: Quickshell.execDetached(["tx-ctl", activeFocus ? "kbdshow" : "kbdhide"]) }
+              onActiveFocusChanged: Quickshell.execDetached(["lornowoctl", activeFocus ? "kbdshow" : "kbdhide"]) }
             Txt { visible: campoPre.text === ""; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "nome do preset"; color: bar.cMudo; font.pixelSize: Visual.fs(15) } }
           Icone { glifo: "\uf0c7  salvar"; largura: 188; alto: 52; tamanho: 20; fundo: bar.cCartao; onToque: cfg.salvarPreset() } }
         Repeater { model: dPre.texto.split("\n").filter(function (x) { return x !== "" })
@@ -1731,9 +1731,9 @@ PanelWindow {
             Txt { x: 16; anchors.verticalCenter: parent.verticalCenter; text: modelData; width: parent.width - 260; elide: Text.ElideRight }
             Row { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
               Icone { glifo: "\uf00c  aplicar"; largura: 150; alto: 52; tamanho: 18; cor: bar.cRose
-                onToque: { Quickshell.execDetached(["tx-visual", "preset", "load", modelData]) } }
+                onToque: { Quickshell.execDetached(["visual", "preset", "load", modelData]) } }
               Icone { glifo: cfg.armado === "del:" + modelData ? "\uf071" : "\uf1f8"; largura: 70; alto: 52; tamanho: 20; cor: bar.cLove
-                onToque: { if (cfg.armado === "del:" + modelData) { cfg.armado = ""; Quickshell.execDetached(["tx-visual", "preset", "del", modelData]); rePre.restart() }
+                onToque: { if (cfg.armado === "del:" + modelData) { cfg.armado = ""; Quickshell.execDetached(["visual", "preset", "del", modelData]); rePre.restart() }
                            else { cfg.armado = "del:" + modelData; rearma.restart() } } } } } }
         Txt { visible: dPre.texto.trim() === ""; text: "nenhum preset salvo ainda"; color: bar.cMudo; font.pixelSize: Visual.fs(15) }
       }
@@ -1743,7 +1743,7 @@ PanelWindow {
 
   PanelWindow {                        // menu de apps: layer-shell com foco de teclado
     id: janelaApps
-    WlrLayershell.namespace: "tx-apps"
+    WlrLayershell.namespace: "lornowo-apps"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: janelaApps.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors { top: true; left: true; right: true }
@@ -1774,7 +1774,7 @@ PanelWindow {
 
   PanelWindow {                        // troca de apps: cards das janelas abertas
     id: janelaVisao
-    WlrLayershell.namespace: "tx-visao"
+    WlrLayershell.namespace: "lornowo-visao"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     anchors { top: true; bottom: true; left: true; right: true }

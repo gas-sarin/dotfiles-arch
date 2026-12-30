@@ -1,10 +1,10 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# tx-tema gen [familia/variante] | set <familia/variante> | list
+# tema gen [familia/variante] | set <familia/variante> | list
 # (temas em ~/.config/themes/<familia>/<variante>.theme)
 # Gera:
-#   ~/.cache/tx/tema.json                    (Quickshell)
-#   ~/.cache/tx/mango-cores.conf             (mango, Wayland)
-T="$HOME/.cache/tx"; D="$HOME/.config/themes"
+#   ~/.cache/lornowo/tema.json                    (Quickshell)
+#   ~/.cache/lornowo/mango-cores.conf             (mango, Wayland)
+T="$HOME/.cache/lornowo"; D="$HOME/.config/themes"
 gerar() {
   local f="$D/$1.theme"; [ -f "$f" ] || { echo "tema $1 nao existe" >&2; return 1; }
   . "$f"; mkdir -p "$T"
@@ -13,12 +13,12 @@ gerar() {
     "$1" "$base" "$mantle" "$overlay" "$muted" "$subtle" "$text" "$rose" "$pine" "$foam" "$love" "$iris" "$gold" > "$T/tema.json.tmp" && mv "$T/tema.json.tmp" "$T/tema.json"
   # ---- foot (terminal): paleta do tema + transparência ----
   local op fp
-  op=$(sed -n 's/^term_opac=//p' "$HOME/.config/tx/visual" 2>/dev/null | tail -1)
+  op=$(sed -n 's/^term_opac=//p' "$HOME/.config/lornowo/visual" 2>/dev/null | tail -1)
   [ -n "$op" ] || op=88
   case $op in ''|*[!0-9]*) op=88;; esac
   fp=$(awk -v n="$op" 'BEGIN{printf "%.2f", (n<0?0:(n>100?100:n))/100}')
   {
-    echo "# gerado por tx-tema ($1); edições à mão se perdem"
+    echo "# gerado por tema ($1); edições à mão se perdem"
     echo "[colors-dark]"   # foot >= 1.24 usa colors-dark/colors-light
     printf 'background=%s\nforeground=%s\n' "${base#\#}" "${text#\#}"
     printf 'regular0=%s\nregular1=%s\nregular2=%s\nregular3=%s\n' "${mantle#\#}" "${love#\#}" "${pine#\#}" "${gold#\#}"
@@ -32,7 +32,7 @@ gerar() {
   # ---- mango (Wayland): cores 0xRRGGBBAA ----
   hex(){ printf '0x%sff' "$(echo "$1" | tr -d '#')"; }
   {
-    echo "# gerado por tx-tema ($1); edições à mão se perdem"
+    echo "# gerado por tema ($1); edições à mão se perdem"
     echo "root_color=$(hex "$base")"
     echo "border_color=$(hex "$overlay")"
     echo "focus_color=$(hex "$rose")"
@@ -52,9 +52,9 @@ gerar() {
 # descobre o socket do mango (dentro da sessão já vem em MANGO_INSTANCE_SIGNATURE)
 sig(){ [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] && { echo "$MANGO_INSTANCE_SIGNATURE"; return; }
   ls "${XDG_RUNTIME_DIR:-${TMPDIR:-$PREFIX/tmp}}"/mango-*.sock 2>/dev/null | head -1; }
-# TX_SESSION=wayland gera os arquivos do mango mesmo sem o compositor no ar;
+# LORNOWO_SESSION=wayland gera os arquivos do mango mesmo sem o compositor no ar;
 # recarregar o compositor só faz sentido quando o socket existe.
-wayland(){ [ "${TX_SESSION:-}" = wayland ] || { [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "$(sig)" ]; }; }
+wayland(){ [ "${LORNOWO_SESSION:-}" = wayland ] || { [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "$(sig)" ]; }; }
 
 aplicar() {
   gerar "$1" || return 1
@@ -65,7 +65,7 @@ aplicar() {
       timeout 5 mmsg dispatch reload_config >/dev/null 2>&1
       timeout 2 quickshell ipc -c tx call panel tema >/dev/null 2>&1
       # o teclado virtual também segue o tema
-      pgrep -x wvkbd-mobintl >/dev/null 2>&1 && "$HOME/.local/bin/tx-ctl" kbdreload >/dev/null 2>&1 ) &
+      pgrep -x wvkbd-mobintl >/dev/null 2>&1 && "$HOME/.local/bin/lornowoctl" kbdreload >/dev/null 2>&1 ) &
   fi
 }
 lista() {
@@ -91,5 +91,5 @@ case "$1" in
   gen) gerar "${2:-$(cat "$T/tema" 2>/dev/null || echo rose-pine/main)}" ;;
   set) aplicar "$2" ;;
   list) lista ;;
-  *) echo "uso: tx-tema gen [familia/variante] | set <familia/variante> | list" ;;
+  *) echo "uso: tema gen [familia/variante] | set <familia/variante> | list" ;;
 esac

@@ -1,9 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# tx-clip in (stdin: app -> Wayland) | out (chamado pelo wl-paste --watch) | watch | env | diag
+# clip in (stdin: app -> Wayland) | out (chamado pelo wl-paste --watch) | watch | env | diag
 # Descobre sozinho o socket vivo do compositor e usa um diretorio proprio e gravavel
-# (wl-copy faz mkdtemp em XDG_RUNTIME_DIR). Log: ~/.cache/tx/clip.log
+# (wl-copy faz mkdtemp em XDG_RUNTIME_DIR). Log: ~/.cache/lornowo/clip.log
 P="${PREFIX:-/data/data/com.termux/files/usr}"
-C="$HOME/.cache/tx"; RD="$C/run"
+C="$HOME/.cache/lornowo"; RD="$C/run"
 mkdir -p "$RD" 2>/dev/null; chmod 700 "$RD" 2>/dev/null
 [ -f "$C/clip.log" ] && [ "$(stat -c %s "$C/clip.log" 2>/dev/null || echo 0)" -gt 100000 ] && tail -n 100 "$C/clip.log" > "$C/clip.log.t" && mv "$C/clip.log.t" "$C/clip.log"
 log(){ echo "$(date +%T) $*" >> "$C/clip.log"; }
@@ -19,7 +19,7 @@ PY
 # imprime o caminho absoluto do 1o socket wayland que aceita conexao
 find_sock(){
   local dirs=() d n f hint
-  hint=$(grep -oE "wayland-[0-9]+" "$HOME/.tx-home/wayland.log" 2>/dev/null | tail -1)
+  hint=$(grep -oE "wayland-[0-9]+" "$HOME/.cache/lornowo/wayland.log" 2>/dev/null | tail -1)
   for d in "${XDG_RUNTIME_DIR:-}" "$P/tmp" "${TMPDIR:-}" "$P/var/run" "/data/local/tmp"; do
     [ -d "$d" ] && dirs+=("$d")
   done
@@ -48,7 +48,7 @@ new(){ cat > "$C/clip.$$"; if [ ! -s "$C/clip.$$" ] || cmp -s "$C/clip.$$" "$C/c
 case ${1:-} in
   in)  # o app ja evita repeticao: sempre copia
     cat > "$C/clip.last"; chmod 600 "$C/clip.last"
-    setup_env || { echo "tx-clip in: sem compositor" >> "$C/clip.log"; exit 1; }
+    setup_env || { echo "clip in: sem compositor" >> "$C/clip.log"; exit 1; }
     timeout 5 wl-copy < "$C/clip.last" >/dev/null 2>>"$C/clip.log"; rc=$?
     log "in: $WAYLAND_DISPLAY rc=$rc" ; exit $rc ;;
   out) new && timeout 8 termux-clipboard-set < "$C/clip.last" >/dev/null 2>&1 ;;
@@ -69,5 +69,5 @@ case ${1:-} in
     for f in "$P"/tmp/wayland-*; do [ -S "$f" ] && { live "$f" && echo "vivo: $f" || echo "morto: $f"; }; done
     setup_env && { echo "usando $WAYLAND_DISPLAY"; printf diag | timeout 5 wl-copy; echo "wl-copy rc=$?"; echo "wl-paste: $(timeout 5 wl-paste -n 2>&1)"; }
     tail -n 8 "$C/clip.log" ;;
-  *) echo "uso: tx-clip in|out|watch|env|diag" >&2; exit 2 ;;
+  *) echo "uso: clip in|out|watch|env|diag" >&2; exit 2 ;;
 esac

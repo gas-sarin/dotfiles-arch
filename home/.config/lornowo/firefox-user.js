@@ -1,5 +1,5 @@
 // tx-home: ajustes para tela de toque (Wayland/Termux).
-// Este bloco e aplicado pelo "tx-firefox" no user.js de cada perfil.
+// Este bloco e aplicado pelo "firefox" no user.js de cada perfil.
 // Feche e abra o Firefox depois de aplicar.
 
 // eventos de toque (o prefs.js do pacote ja liga, mas garantimos aqui)

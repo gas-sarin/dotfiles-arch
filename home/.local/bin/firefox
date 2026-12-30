@@ -1,18 +1,18 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# tx-firefox: aplica os ajustes de toque do tx-home em todos os perfis do
+# firefox: aplica os ajustes de toque do tx-home em todos os perfis do
 # Firefox (user.js). Rode depois de abrir o Firefox pela primeira vez e sempre
 # que quiser reaplicar; pode rodar sem medo, o bloco e substituido.
-# uso: tx-firefox
+# uso: firefox
 set -u
-SRC="${TX_FIREFOX_PREFS:-$HOME/.config/tx/firefox-user.js}"
-[ -f "$SRC" ] || SRC="$HOME/src/dotfiles-termux/home/.config/tx/firefox-user.js"
+SRC="${LORNOWO_FIREFOX_PREFS:-$HOME/.config/lornowo/firefox-user.js}"
+[ -f "$SRC" ] || SRC="$HOME/src/dotfiles-termux/home/.config/lornowo/firefox-user.js"
 if [ ! -f "$SRC" ]; then
-  echo "tx-firefox: nao achei $SRC (rode o setup.sh)" >&2
+  echo "firefox: nao achei $SRC (rode o setup.sh)" >&2
   exit 1
 fi
-START='// >>> tx-home touch (gerado por tx-firefox) >>>'
+START='// >>> tx-home touch (gerado por firefox) >>>'
 END='// <<< tx-home touch <<<'
-T=$(mktemp "${TMPDIR:-$PREFIX/tmp}/tx-firefox.XXXXXX") || exit 1
+T=$(mktemp "${TMPDIR:-$PREFIX/tmp}/firefox.XXXXXX") || exit 1
 trap 'rm -f "$T"' EXIT
 
 applied=0
@@ -48,8 +48,8 @@ for base in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
 done
 
 if [ "$applied" = 0 ]; then
-  echo "tx-firefox: nenhum perfil do Firefox ainda."
-  echo "Abra o Firefox uma vez e rode 'tx-firefox' de novo."
+  echo "firefox: nenhum perfil do Firefox ainda."
+  echo "Abra o Firefox uma vez e rode 'firefox' de novo."
 else
   echo "Pronto ($applied perfil(is)). Feche e abra o Firefox para aplicar."
 fi

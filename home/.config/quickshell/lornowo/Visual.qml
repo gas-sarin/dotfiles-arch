@@ -1,7 +1,7 @@
 pragma Singleton
-// Ajustes visuais. Os valores abaixo são só o padrão: o que vale é ~/.config/tx/visual (chave=valor),
-// escrito pelo "tx-visual set". O nome de cada propriedade é a própria chave do arquivo.
-// c_*, i3_*, blur* e curva geram ~/.cache/tx/mango-visual.conf (compositor mango).
+// Ajustes visuais. Os valores abaixo são só o padrão: o que vale é ~/.config/lornowo/visual (chave=valor),
+// escrito pelo "visual set". O nome de cada propriedade é a própria chave do arquivo.
+// c_*, i3_*, blur* e curva geram ~/.cache/lornowo/mango-visual.conf (compositor mango).
 // i3_* é nome histórico do X11: no Wayland vale para borda e espaços das janelas.
 import Quickshell
 import Quickshell.Io
@@ -65,7 +65,7 @@ Singleton {
   property int i3_borda: 3
   property int i3_gaps: 5
   property int i3_ext: 8
-  // gestos de 3 dedos (o tx-ctl gesturewatch lê estas chaves)
+  // gestos de 3 dedos (o lornowoctl gesturewatch lê estas chaves)
   property string g_up: "overview"
   property string g_down: "fechar"
   property string g_left: "mover_prox"
@@ -104,7 +104,7 @@ Singleton {
   // toque e texto
   property int vibra: 0                  // vibrar ao tocar nos botões
   property int vibra_ms: 25
-  // teclado virtual (wvkbd): ver Configurações > Teclado. som e vibração são feitos pelo tx-kbdfeel
+  // teclado virtual (wvkbd): ver Configurações > Teclado. som e vibração são feitos pelo kbdfeel
   property int kb_auto: 1                // aparece sozinho ao focar um campo de texto
   property int kb_overlay: 0             // 1 = sobrepõe as janelas em vez de empurrá-las
   property int kb_altura: 36             // % do lado maior da tela
@@ -154,7 +154,7 @@ Singleton {
   Process {
     id: leitor
     running: true
-    command: ["cat", Quickshell.env("HOME") + "/.config/tx/visual"]
+    command: ["cat", Quickshell.env("HOME") + "/.config/lornowo/visual"]
     stdout: StdioCollector { onStreamFinished: v.carregar(text) }
   }
   // r = true: se posição ou altura da barra mudarem, reinicia o shell (usado ao aplicar um preset)
@@ -173,7 +173,7 @@ Singleton {
   // muda na hora e grava (c_*, i3_*, blur* e curva também regeneram a config do mango)
   function definir(k, x) {
     v[k] = typeof v[k] === "number" ? Number(x) : String(x)
-    Quickshell.execDetached(["tx-visual", "set", k, String(x)])
+    Quickshell.execDetached(["visual", "set", k, String(x)])
   }
 
   // ---- ajudas usadas pelo shell ----

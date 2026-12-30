@@ -1,9 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# tx-mp4gif [--watch]: deixa os wallpapers animados leves. Converte mp4 em gif e reduz gif grande demais.
-# O original vai para <pasta>/originais. Limites: TX_GIF_LADO (px do maior lado), TX_GIF_FPS, TX_GIF_SEG.
-C="$HOME/.cache/tx"; D="$HOME/.config"; mkdir -p "$C" "$D/wallpapers-v" "$D/wallpapers-h"
-LADO=${TX_GIF_LADO:-960}; FPS=${TX_GIF_FPS:-12}; SEG=${TX_GIF_SEG:-20}
-command -v ffmpeg >/dev/null || { echo "tx-mp4gif: falta o ffmpeg"; exit 0; }
+# mp4gif [--watch]: deixa os wallpapers animados leves. Converte mp4 em gif e reduz gif grande demais.
+# O original vai para <pasta>/originais. Limites: LORNOWO_GIF_LADO (px do maior lado), LORNOWO_GIF_FPS, LORNOWO_GIF_SEG.
+C="$HOME/.cache/lornowo"; D="$HOME/.config"; mkdir -p "$C" "$D/wallpapers-v" "$D/wallpapers-h"
+LADO=${LORNOWO_GIF_LADO:-960}; FPS=${LORNOWO_GIF_FPS:-12}; SEG=${LORNOWO_GIF_SEG:-20}
+command -v ffmpeg >/dev/null || { echo "mp4gif: falta o ffmpeg"; exit 0; }
 pesado(){  # gif acima do limite de tamanho ou de quadros por segundo
   local w h r
   IFS=, read -r w h r < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate -of csv=p=0 "$1" 2>/dev/null)
@@ -43,7 +43,7 @@ converter(){
         done
         notify-send "Wallpaper" "${g##*/} pronto" 2>/dev/null
       else
-        rm -f "$C/mp4gif.gif"; echo "tx-mp4gif: falhou $f (veja $C/mp4gif.log)"
+        rm -f "$C/mp4gif.gif"; echo "mp4gif: falhou $f (veja $C/mp4gif.log)"
       fi
     done
     rm -f "$C/mp4gif.png"

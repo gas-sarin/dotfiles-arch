@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/python3
-"""tx-icones: acha o arquivo do ícone de um app.
+"""icones: acha o arquivo do ícone de um app.
 
 Filtro: lê "nome<TAB>comando<TAB>ícone" no stdin e troca o ícone pelo caminho.
 Ordem: Papirus-Dark, hicolor, outros temas, pixmaps; dentro do tema vale o

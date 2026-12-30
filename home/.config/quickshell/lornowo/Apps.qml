@@ -1,4 +1,4 @@
-// Menu de apps em grade. Lê o cache do tx-ctl (~/.cache/tx/apps.all) e abre via "tx-ctl launch".
+// Menu de apps em grade. Lê o cache do lornowoctl (~/.cache/lornowo/apps.all) e abre via "lornowoctl launch".
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -44,10 +44,10 @@ Item {
   onAtivoChanged: if (ativo) { campo.text = ""; ler.running = true; atualiza.running = true; campo.forceActiveFocus() }
   Component.onCompleted: atualiza.running = true   // refaz o cache se instalou app novo
 
-  Process { id: atualiza; command: ["sh", "-c", "tx-ctl apps >/dev/null 2>&1"]; onExited: ler.running = true }
+  Process { id: atualiza; command: ["sh", "-c", "lornowoctl apps >/dev/null 2>&1"]; onExited: ler.running = true }
   Process {
     id: ler
-    command: ["sh", "-c", 'cat "$HOME/.cache/tx/apps.all" 2>/dev/null; echo; echo "==="; cat "$HOME/.cache/tx/recent" 2>/dev/null']
+    command: ["sh", "-c", 'cat "$HOME/.cache/lornowo/apps.all" 2>/dev/null; echo; echo "==="; cat "$HOME/.cache/lornowo/recent" 2>/dev/null']
     stdout: StdioCollector { onStreamFinished: raiz.carregar(text) }
   }
 
@@ -87,7 +87,7 @@ Item {
           text: modelData.nome; font.family: raiz.fonte; font.pixelSize: Visual.fs(13); color: raiz.cTexto }
       }
       MouseArea { anchors.fill: parent
-        onClicked: { Quickshell.execDetached(["tx-ctl", "launch", modelData.nome, modelData.cmd]); raiz.lancou() } }
+        onClicked: { Quickshell.execDetached(["lornowoctl", "launch", modelData.nome, modelData.cmd]); raiz.lancou() } }
     }
   }
 }

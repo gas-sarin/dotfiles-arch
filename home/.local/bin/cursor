@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/python3
-# gera o tema de cursor "tx-cursor" (seta Rose Pine); o Termux nao traz nenhum
+# gera o tema de cursor "lornowo-cursor" (seta Rose Pine); o Termux nao traz nenhum
 import os, struct
-d = os.path.expanduser("~/.local/share/icons/tx-cursor")
+d = os.path.expanduser("~/.local/share/icons/lornowo-cursor")
 os.makedirs(d + "/cursors", exist_ok=True)
 P = [(0, 0), (0, 17), (4, 13), (7, 20), (10, 19), (7, 12), (12, 12)]
 
@@ -45,4 +45,4 @@ for name in ("left_ptr arrow text xterm ibeam pointer hand1 hand2 grab grabbing 
     if not os.path.lexists(p):
         os.symlink("default", p)
 with open(d + "/index.theme", "w") as f:
-    f.write("[Icon Theme]\nName=tx-cursor\n")
+    f.write("[Icon Theme]\nName=lornowo-cursor\n")
