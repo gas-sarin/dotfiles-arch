@@ -1,0 +1,19 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# tx-pref chave=valor | --get chave | --list  (fala com o app tx-home pelo FIFO)
+D="$PREFIX/var/run/tx-home"
+case ${1:-} in
+  --list) cat "$D/prefs" 2>/dev/null || { echo "tx-pref: abra a Home (tela Wayland) uma vez" >&2; exit 1; } ;;
+  --get) sed -n "s/^${2:?}=//p" "$D/prefs" ;;
+  *=*)
+    [ -p "$D/control.fifo" ] || { echo "tx-pref: app sem controle; abra a Home" >&2; exit 1; }
+    for kv in "$@"; do
+      timeout 3 sh -c 'printf "set %s %s\n" "$1" "$2" > "$3"' _ "${kv%%=*}" "${kv#*=}" "$D/control.fifo" \
+        || { echo "tx-pref: o app nao esta ouvindo" >&2; exit 1; }
+    done
+    sleep 0.3 ;;
+  *) echo "uso: tx-pref chave=valor | --get chave | --list
+  touchMode=direct|trackpad|simulated|next   dragScroll=true|false
+  volumeKeys=compositor|android   backKey=keyboard|compositor|android
+  clipboardSync=true|false   debug=true|false   fullscreen=true|false
+  gestures=on|off   (gestos de 3 dedos; padrao on)" ;;
+esac

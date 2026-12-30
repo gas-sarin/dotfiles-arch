@@ -1,0 +1,6 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# mostra os eventos de toque da ponte (Ctrl+C sai). So um leitor por vez.
+F="$PREFIX/var/run/tx-home/touchbridge.fifo"
+[ -p "$F" ] || { echo "sem ponte: abra a Home" >&2; exit 1; }
+exec 3<>"$F"
+exec cat <&3
