@@ -10,9 +10,10 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("lornowoctl vol mais"), { locked
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("lornowoctl vol menos"), { locked = true })
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd("lornowoctl tela"), { locked = true })
 
--- saidas de emergencia: segurar volume menos volta ao Android; segurar volume mais mostra o teclado
-hl.bind("XF86AudioLowerVolume", hl.dsp.exit(), { long_press = true, locked = true })
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pkill -RTMIN -x wvkbd-mobintl"), { long_press = true })
+-- segurar: a acao de cada botao se escolhe em Configuracoes > Gestos e botoes
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("lornowoctl botao vol_mais"), { long_press = true, locked = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("lornowoctl botao vol_menos"), { long_press = true, locked = true })
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("lornowoctl botao power"), { long_press = true, locked = true })
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("sh /root/inicio.sh")
